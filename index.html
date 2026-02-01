@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Valentine's Invite 💘</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --pink-deep:   #e63966;
+      --pink-soft:   #f7a8b8;
+      --pink-light:  #fde8ed;
+      --cream:       #fff9f9;
+      --text-dark:   #4a1942;
+      --shadow:      rgba(230, 57, 102, 0.18);
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--pink-light);
+      font-family: 'Poppins', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ── Floating Hearts Background ── */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .heart-float {
+      position: absolute;
+      bottom: -60px;
+      font-size: 1.4rem;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(0) rotate(0deg);   opacity: 0; }
+      5%   { opacity: 0.55; }
+      100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+    }
+
+    /* ── Card ── */
+    .card {
+      position: relative;
+      z-index: 1;
+      background: var(--cream);
+      border-radius: 28px;
+      padding: 52px 44px 44px;
+      width: 90%;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 20px 60px var(--shadow), 0 4px 12px var(--shadow);
+      animation: cardIn 0.6s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: scale(0.82) translateY(30px); }
+      to   { opacity: 1; transform: scale(1)   translateY(0);     }
+    }
+
+    /* ── Decorative top ribbon ── */
+    .card::before {
+      content: '💐';
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2.4rem;
+      filter: drop-shadow(0 4px 8px var(--shadow));
+    }
+
+    /* ── Headline ── */
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(1.6rem, 5vw, 2.1rem);
+      color: var(--pink-deep);
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      font-size: 0.88rem;
+      font-weight: 300;
+      color: var(--text-dark);
+      opacity: 0.6;
+      letter-spacing: 0.04em;
+    }
+
+    /* ── Buttons container ── */
+    .buttons {
+      margin-top: 32px;
+      height: 80px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    /* ── Shared button ── */
+    button {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 14px 32px;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      letter-spacing: 0.03em;
+    }
+    button:active { transform: scale(0.94) !important; }
+
+    /* ── Yes ── */
+    #yesBtn {
+      background: linear-gradient(135deg, #f7365a, #e63966);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(230,57,102,0.4);
+    }
+    #yesBtn:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 8px 28px rgba(230,57,102,0.5);
+    }
+
+    /* ── No (runs away) ── */
+    #noBtn {
+      background: #eee;
+      color: #777;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+      position: absolute;
+      transition: transform 0.12s cubic-bezier(.2,.8,.3,1), box-shadow 0.15s ease;
+    }
+    #noBtn:hover {
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12);
+    }
+
+    /* ── Yes-state celebration ── */
+    .celebration { display: none; flex-direction: column; align-items: center; gap: 16px; }
+    .celebration.show { display: flex; animation: celebIn 0.5s ease both; }
+    @keyframes celebIn {
+      from { opacity: 0; transform: scale(0.85); }
+      to   { opacity: 1; transform: scale(1);    }
+    }
+    .celebration h2 {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      color: var(--pink-deep);
+      font-size: 1.7rem;
+    }
+    .celebration img {
+      width: 200px;
+      border-radius: 16px;
+      box-shadow: 0 6px 18px var(--shadow);
+    }
+
+    /* ── No-counter tag (optional easter egg) ── */
+    .no-counter {
+      position: absolute;
+      bottom: -24px;
+      right: 0;
+      font-size: 0.7rem;
+      color: var(--pink-deep);
+      opacity: 0;
+      transition: opacity 0.3s;
+      font-weight: 600;
+    }
+    .no-counter.visible { opacity: 0.7; }
+  </style>
+</head>
+<body>
+
+<!-- Floating hearts layer -->
+<div class="hearts-bg" id="heartsBg"></div>
+
+<!-- Main card -->
+<div class="card">
+  <h1>Harini, will you be my Valentine?</h1>
+  <p class="subtitle">💕 say yes, I dare you</p>
+
+  <div class="buttons" id="buttonsWrap">
+    <button id="yesBtn">Yes 💖</button>
+    <button id="noBtn">No 💔</button>
+    <span class="no-counter" id="noCounter"></span>
+  </div>
+
+  <div class="celebration" id="celebration">
+    <h2>Yay! 🎉</h2>
+    <img
+      src="https://media.giphy.com/media/A3MOo5Su1XOgZV4QLv/giphy.gif"
+      alt="Celebration GIF"
+      loading="lazy"
+    />
+  </div>
+</div>
+
+<script>
+(function () {
+  const noBtn        = document.getElementById('noBtn');
+  const yesBtn       = document.getElementById('yesBtn');
+  const celebration  = document.getElementById('celebration');
+  const buttonsWrap  = document.getElementById('buttonsWrap');
+  const noCounter    = document.getElementById('noCounter');
+  const heartsBg     = document.getElementById('heartsBg');
+
+  // ── Floating hearts generator ──
+  const HEARTS = ['💗','💖','💝','💘','🌹','✨'];
+  function spawnHeart() {
+    const h = document.createElement('div');
+    h.className = 'heart-float';
+    h.textContent = HEARTS[Math.floor(Math.random() * HEARTS.length)];
+    h.style.left = Math.random() * 100 + '%';
+    h.style.animationDuration = (6 + Math.random() * 8) + 's';
+    h.style.animationDelay = Math.random() * 2 + 's';
+    h.style.fontSize = (0.8 + Math.random() * 1.4) + 'rem';
+    heartsBg.appendChild(h);
+    // clean up after animation
+    h.addEventListener('animationend', () => h.remove());
+  }
+  // Spawn continuously
+  for (let i = 0; i < 8; i++) spawnHeart();
+  setInterval(spawnHeart, 1200);
+
+  // ── No button escape logic ──
+  let noPresses = 0;
+  const CARD_W = 420, CARD_H = 260; // approximate card bounds
+
+  function escapeNo() {
+    noPresses++;
+    // Clamp range increases slightly each press (gets harder to dodge)
+    const range = Math.min(180 + noPresses * 12, 340);
+    const x = (Math.random() * range * 2 - range);
+    const y = (Math.random() * range - range * 0.6);
+    noBtn.style.transform = `translate(${x}px, ${y}px)`;
+
+    // Show easter-egg counter after 3 tries
+    if (noPresses >= 3) {
+      noCounter.textContent = `(you've tried ${noPresses} times…)`;
+      noCounter.classList.add('visible');
+    }
+  }
+
+  noBtn.addEventListener('mouseenter', escapeNo);
+  noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); escapeNo(); });
+
+  // ── Yes click → celebrate ──
+  yesBtn.addEventListener('click', () => {
+    buttonsWrap.style.display = 'none';
+    celebration.classList.add('show');
+
+    // First confetti burst
+    confetti({ particleCount: 180, spread: 80, origin: { y: 0.55 }, colors: ['#f7365a','#f7a8b8','#fff','#fde8ed','#e63966'] });
+    // Second burst (staggered)
+    setTimeout(() => confetti({ particleCount: 120, spread: 130, origin: { y: 0.3 }, colors: ['#f7365a','#fff','#f7a8b8'] }), 350);
+    // Third burst for extra magic
+    setTimeout(() => confetti({ particleCount: 80, spread: 60, origin: { y: 0.7 }, scalar: 1.5, colors: ['💖','💗','💝'] }), 700);
+  });
+})();
+</script>
+</body>
+</html>
